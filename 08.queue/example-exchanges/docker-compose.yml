@@ -15,10 +15,38 @@ services:
       timeout: 10s
       retries: 12
 
-  consumer:
+  consumer-payments-paid:
     <<: *app
-    command: python consumer.py
+    command: python consumer_payments_paid.py
 
-  producer:
+  consumer-payments-cancelled:
     <<: *app
-    command: python producer.py
+    command: python consumer_payments_cancelled.py
+
+  consumer-notify-email:
+    <<: *app
+    command: python consumer_notify_email.py
+
+  consumer-notify-analytics:
+    <<: *app
+    command: python consumer_notify_analytics.py
+
+  consumer-region-mx:
+    <<: *app
+    command: python consumer_region_mx.py
+
+  consumer-audit-cancelled:
+    <<: *app
+    command: python consumer_audit_cancelled.py
+
+  publisher-direct:
+    <<: *app
+    command: python exchange_direct.py
+
+  publisher-fanout:
+    <<: *app
+    command: python exchange_fanout.py
+
+  publisher-topic:
+    <<: *app
+    command: python exchange_topic.py
