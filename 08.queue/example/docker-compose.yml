@@ -1,0 +1,24 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "127.0.0.1:15672:15672" # management UI (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+  consumer:
+    build: .
+    command: python consumer.py
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  producer:
+    build: .
+    command: python producer.py
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
