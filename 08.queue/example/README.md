@@ -11,6 +11,33 @@ docker compose down                 # stop and remove everything
 
 Management UI: <http://localhost:15672> (user `guest`, password `guest`, local development only). Open **Queues** to see `orders` and `orders.dlq`.
 
+## How it works
+
+```mermaid
+flowchart LR
+    P[producer.py]
+
+    subgraph RabbitMQ
+        Q[(orders)]
+        X{{orders.dlx}}
+        DLQ[(orders.dlq)]
+    end
+
+    C[consumer.py]
+
+    P -->|"5 orders + 1 invalid message"| Q
+    Q -->|"one at a time (prefetch 1)"| C
+    C -.->|"valid order: ACK, message deleted"| Q
+    C -.->|"invalid message: NACK, no requeue"| Q
+    Q -->|"rejected message"| X
+    X --> DLQ
+```
+
+1. `producer.py` publishes 6 persistent messages to the `orders` queue.
+2. `consumer.py` receives them one at a time.
+3. A valid order is processed (1 second of simulated work) and acknowledged, so it is deleted.
+4. The invalid message is rejected. RabbitMQ sends it to the `orders.dlx` exchange, which puts it in `orders.dlq`, where it stays because nothing consumes that queue.
+
 ## Try it
 
 - **Messages wait for the consumer:** run `docker compose stop consumer`, then `docker compose run --rm producer`. `orders` shows 6 ready messages. Run `docker compose start consumer` to drain them.
